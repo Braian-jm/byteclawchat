@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal de Suporte · Acerta Cobranças</title>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="logo"><span class="mark">A</span>Acerta Cobranças</div>
+    <div class="who" id="who" hidden>
+      <span id="who-name"></span><span class="role" id="who-role"></span>
+      <button class="link" id="sair">Sair</button>
+    </div>
+  </div>
+  <div class="demo" id="demo-bar" hidden>Modo demonstração: os dados ficam só neste navegador. Configure <b>API_URL</b> para usar o n8n.</div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===================== LOGIN ===================== -->
+  <section id="v-login" class="login">
+    <div>
+      <h1>Portal de suporte</h1>
+      <p class="lead">Não conseguiu resolver com o assistente? Fale com uma pessoa da nossa equipe.</p>
+      <ul class="bullets">
+        <li>Abra um chamado e acompanhe o andamento</li>
+        <li>Retorno pelo canal que você preferir em até 1 dia útil</li>
+        <li>Atendimento conforme o Código de Defesa do Consumidor</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="seg" role="tablist">
+        <button role="tab" aria-selected="true" data-login="cliente">Sou cliente</button>
+        <button role="tab" aria-selected="false" data-login="staff">Sou funcionário</button>
+      </div>
+      <div class="alert" id="login-alert" hidden></div>
+
+      <form id="f-cliente" novalidate>
+        <div class="field">
+          <label for="l-cpf">CPF</label>
+          <input id="l-cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="l-nasc">Data de nascimento</label>
+          <input id="l-nasc" type="date" min="1900-01-01">
+        </div>
+        <button class="btn full" type="submit">Entrar</button>
+        <p class="hint">Usamos a data de nascimento para confirmar que é você.</p>
+      </form>
+
+      <form id="f-staff" novalidate hidden>
+        <div class="field">
+          <label for="s-nome">Seu nome</label>
+          <input id="s-nome" autocomplete="name" placeholder="Ex.: Ana Souza">
+        </div>
+        <div class="field">
+          <label for="s-senha">Senha da equipe</label>
+          <input id="s-senha" type="password" autocomplete="current-password">
+        </div>
+        <button class="btn full" type="submit">Entrar como funcionário</button>
+        <p class="hint" id="staff-hint"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== CLIENTE ===================== -->
+  <section id="v-cliente" class="page" hidden>
+    <h1 id="c-ola">Olá!</h1>
+    <p class="sub" style="font-size:16px">Abra um chamado ou acompanhe os que você já enviou.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-ctab="novo">Novo chamado</button>
+      <button role="tab" aria-selected="false" data-ctab="meus">Meus chamados <span class="badge zero" id="c-count">0</span></button>
+    </div>
+
+    <div id="ct-novo" class="grid2">
+      <div class="card">
+        <div id="c-form-area">
+          <h2>Pedir ajuda</h2>
+          <p class="sub">Conte o que aconteceu. Campos com * são obrigatórios.</p>
+          <div class="alert" id="c-alert" hidden></div>
+          <form id="f-ticket" novalidate>
+            <div class="field">
+              <label>Qual credor? *</label>
+              <div class="pills">
+                <input type="radio" name="credor" id="c1" value="Águas da Serra"><label for="c1">Águas da Serra</label>
+                <input type="radio" name="credor" id="c2" value="Vale Verde Saneamento"><label for="c2">Vale Verde Saneamento</label>
+                <input type="radio" name="credor" id="c3" value="Os dois"><label for="c3">Os dois</label>
+                <input type="radio" name="credor" id="c4" value="Não sei"><label for="c4">Não sei</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="t-motivo">Motivo *</label>
+              <select id="t-motivo">
+                <option value="">Selecione…</option>
+                <option>Não reconheço a dívida</option>
+                <option>Já paguei e ainda aparece em aberto</option>
+                <option>Quero outra condição de pagamento</option>
+                <option>Quero a 2ª via do boleto ou do acordo</option>
+                <option>O assistente não entendeu meu pedido</option>
+                <option>Reclamação sobre o atendimento</option>
+                <option>Outro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="t-desc">Conte o que aconteceu *</label>
+              <textarea id="t-desc" maxlength="1500" placeholder="Ex.: o assistente ofereceu só pagamento à vista, mas preciso parcelar…"></textarea>
+            </div>
+            <div class="field">
+              <label>Como prefere ser contatado? *</label>
+              <div class="pills">
+                <input type="radio" name="canal" id="k1" value="WhatsApp" checked><label for="k1">WhatsApp</label>
+                <input type="radio" name="canal" id="k2" value="Ligação"><label for="k2">Ligação</label>
+                <input type="radio" name="canal" id="k3" value="E-mail"><label for="k3">E-mail</label>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="t-contato" id="t-contato-label">Número de WhatsApp *</label>
+                <input id="t-contato" inputmode="tel" placeholder="(00) 00000-0000">
+              </div>
+              <div class="field">
+                <label for="t-horario">Melhor horário <span class="opt">(opcional)</span></label>
+                <select id="t-horario"><option>Qualquer horário</option><option>Manhã (8h–12h)</option><option>Tarde (12h–18h)</option></select>
+              </div>
+            </div>
+            <div class="field">
+              <label class="check"><input type="checkbox" id="t-lgpd"><span>Autorizo o uso destes dados apenas para responder a este chamado (LGPD). *</span></label>
+            </div>
+            <div class="err" id="t-err"></div>
+            <button class="btn full" type="submit" id="t-enviar">Enviar chamado</button>
+          </form>
+        </div>
+        <div class="done" id="c-done" hidden>
+          <div class="big">✓</div>
+          <h2>Chamado recebido!</h2>
+          <p class="muted">Seu protocolo:</p>
+          <div class="proto" id="c-proto">—</div>
+          <p class="muted" id="c-done-msg"></p>
+          <button class="btn ghost" id="c-novo">Abrir outro chamado</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Dúvidas frequentes</h2>
+        <details><summary>Já paguei. O que faço?</summary><p>Escolha “Já paguei e ainda aparece em aberto” e informe a data do pagamento. Vamos conferir com o credor.</p></details>
+        <details><summary>Não reconheço essa dívida.</summary><p>Abra um chamado com esse motivo. Nenhuma nova cobrança será feita até a análise.</p></details>
+        <details><summary>Posso parcelar com a Vale Verde?</summary><p>A Vale Verde Saneamento aceita apenas pagamento à vista, com desconto conforme o atraso. A Águas da Serra permite parcelamento.</p></details>
+        <details><summary>Meus dados estão seguros?</summary><p>Usamos seus dados só para tratar o chamado. Nunca pedimos senha nem dados de cartão.</p></details>
+      </div>
+    </div>
+
+    <div id="ct-meus" hidden>
+      <div class="toolbar"><span class="muted" id="c-updated"></span><button class="btn ghost sm" id="c-refresh">Atualizar</button></div>
+      <div class="list" id="c-list"></div>
+    </div>
+  </section>
+
+  <!-- ===================== FUNCIONÁRIO ===================== -->
+  <section id="v-staff" class="page" hidden>
+    <h1>Central de atendimento</h1>
+    <p class="sub" style="font-size:16px">Notificações do assistente automático e chamados abertos pelos clientes.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-stab="chat">🤖 Chat automático <span class="badge zero" id="b-chat">0</span></button>
+      <button role="tab" aria-selected="false" data-stab="usuario">👤 Tickets de usuários <span class="badge zero" id="b-usuario">0</span></button>
+    </div>
+    <div class="toolbar">
+      <div class="filters">
+        <select id="f-status" aria-label="Filtrar por status">
+          <option value="">Todos os status</option><option>Aberto</option><option>Em atendimento</option><option>Resolvido</option>
+        </select>
+        <select id="f-credor" aria-label="Filtrar por credor">
+          <option value="">Todos os credores</option><option>Águas da Serra</option><option>Vale Verde Saneamento</option><option>Os dois</option>
+        </select>
+        <select id="f-lida" aria-label="Filtrar lidas">
+          <option value="">Lidas e não lidas</option><option value="nao">Só não lidas</option>
+        </select>
+      </div>
+      <div class="actions"><span class="muted" id="s-updated"></span><button class="btn ghost sm" id="s-refresh">Atualizar</button></div>
+    </div>
+    <div class="list" id="s-list"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">Acerta Cobranças · Hackathon Yup Chat</div></footer>
+
+<div class="overlay" id="overlay" hidden><aside class="drawer" id="drawer" role="dialog" aria-modal="true"></aside></div>
+
+<!-- Ordem importa: configuração → utilitários → API → telas -->
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
